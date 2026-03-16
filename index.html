@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>ERP de Pedidos</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#eef1f5;
+margin:0;
+}
+
+header{
+background:#1f3c88;
+color:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+}
+
+nav{
+background:#162a5c;
+padding:10px;
+display:flex;
+gap:10px;
+}
+
+nav button{
+padding:10px;
+border:none;
+background:#4c6ef5;
+color:white;
+cursor:pointer;
+}
+
+section{
+display:none;
+padding:20px;
+}
+
+.active{
+display:block;
+}
+
+input,select{
+width:100%;
+padding:8px;
+margin-bottom:10px;
+}
+
+button{
+padding:8px;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:6px;
+text-align:center;
+}
+
+th{
+background:#f2f2f2;
+}
+
+.dashboard{
+display:flex;
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+flex:1;
+text-align:center;
+border-radius:5px;
+box-shadow:0 0 5px rgba(0,0,0,0.1);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>ERP Controle de Pedidos</header>
+
+<nav>
+
+<button onclick="abrir('dashboard')">Dashboard</button>
+<button onclick="abrir('clientes')">Clientes</button>
+<button onclick="abrir('produtos')">Produtos</button>
+<button onclick="abrir('vendedores')">Vendedores</button>
+<button onclick="abrir('pedidos')">Pedidos</button>
+
+</nav>
+
+<section id="dashboard" class="active">
+
+<div class="dashboard">
+
+<div class="card">
+<h3 id="totalClientes">0</h3>
+Clientes
+</div>
+
+<div class="card">
+<h3 id="totalProdutos">0</h3>
+Produtos
+</div>
+
+<div class="card">
+<h3 id="totalPedidos">0</h3>
+Pedidos
+</div>
+
+<div class="card">
+<h3 id="totalVendas">0</h3>
+Total Vendas
+</div>
+
+</div>
+
+</section>
+
+<section id="clientes">
+
+<h2>Cadastrar Cliente</h2>
+
+<input id="clienteNome" placeholder="Nome Cliente">
+
+<button onclick="addCliente()">Salvar</button>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Nome</th>
+</tr>
+
+</thead>
+
+<tbody id="listaClientes"></tbody>
+
+</table>
+
+</section>
+
+<section id="produtos">
+
+<h2>Cadastrar Produto</h2>
+
+<input id="produtoNome" placeholder="Produto">
+
+<input id="produtoValor" placeholder="Valor">
+
+<button onclick="addProduto()">Salvar</button>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Produto</th>
+<th>Valor</th>
+</tr>
+
+</thead>
+
+<tbody id="listaProdutos"></tbody>
+
+</table>
+
+</section>
+
+<section id="vendedores">
+
+<h2>Cadastrar Vendedor</h2>
+
+<input id="vendedorNome" placeholder="Nome">
+
+<button onclick="addVendedor()">Salvar</button>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Nome</th>
+</tr>
+
+</thead>
+
+<tbody id="listaVendedores"></tbody>
+
+</table>
+
+</section>
+
+<section id="pedidos">
+
+<h2>Novo Pedido</h2>
+
+<select id="clienteSelect"></select>
+
+<select id="produtoSelect"></select>
+
+<input id="quantidade" placeholder="Quantidade">
+
+<select id="vendedorSelect"></select>
+
+<button onclick="addPedido()">Registrar Pedido</button>
+
+<table>
+
+<thead>
+
+<tr>
+<th>ID</th>
+<th>Cliente</th>
+<th>Produto</th>
+<th>Qtd</th>
+<th>Total</th>
+<th>Vendedor</th>
+</tr>
+
+</thead>
+
+<tbody id="listaPedidos"></tbody>
+
+</table>
+
+</section>
+
+<script>
+
+let clientes=JSON.parse(localStorage.getItem("clientes"))||[];
+let produtos=JSON.parse(localStorage.getItem("produtos"))||[];
+let vendedores=JSON.parse(localStorage.getItem("vendedores"))||[];
+let pedidos=JSON.parse(localStorage.getItem("pedidos"))||[];
+
+function abrir(id){
+
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+
+document.getElementById(id).classList.add("active");
+
+}
+
+function salvar(){
+
+localStorage.setItem("clientes",JSON.stringify(clientes));
+localStorage.setItem("produtos",JSON.stringify(produtos));
+localStorage.setItem("vendedores",JSON.stringify(vendedores));
+localStorage.setItem("pedidos",JSON.stringify(pedidos));
+
+carregar();
+
+}
+
+function carregar(){
+
+document.getElementById("listaClientes").innerHTML="";
+
+clientes.forEach(c=>{
+document.getElementById("listaClientes").innerHTML+=`<tr><td>${c}</td></tr>`;
+});
+
+document.getElementById("listaProdutos").innerHTML="";
+
+produtos.forEach(p=>{
+document.getElementById("listaProdutos").innerHTML+=`<tr><td>${p.nome}</td><td>${p.valor}</td></tr>`;
+});
+
+document.getElementById("listaVendedores").innerHTML="";
+
+vendedores.forEach(v=>{
+document.getElementById("listaVendedores").innerHTML+=`<tr><td>${v}</td></tr>`;
+});
+
+document.getElementById("listaPedidos").innerHTML="";
+
+let total=0;
+
+pedidos.forEach(p=>{
+document.getElementById("listaPedidos").innerHTML+=`
+<tr>
+<td>${p.id}</td>
+<td>${p.cliente}</td>
+<td>${p.produto}</td>
+<td>${p.qtd}</td>
+<td>${p.total}</td>
+<td>${p.vendedor}</td>
+</tr>
+`;
+
+total+=p.total;
+
+});
+
+document.getElementById("clienteSelect").innerHTML=clientes.map(c=>`<option>${c}</option>`);
+
+document.getElementById("produtoSelect").innerHTML=produtos.map(p=>`<option>${p.nome}</option>`);
+
+document.getElementById("vendedorSelect").innerHTML=vendedores.map(v=>`<option>${v}</option>`);
+
+document.getElementById("totalClientes").innerText=clientes.length;
+
+document.getElementById("totalProdutos").innerText=produtos.length;
+
+document.getElementById("totalPedidos").innerText=pedidos.length;
+
+document.getElementById("totalVendas").innerText=total.toFixed(2);
+
+}
+
+function addCliente(){
+
+clientes.push(document.getElementById("clienteNome").value);
+
+salvar();
+
+}
+
+function addProduto(){
+
+produtos.push({
+
+nome:document.getElementById("produtoNome").value,
+
+valor:parseFloat(document.getElementById("produtoValor").value)
+
+});
+
+salvar();
+
+}
+
+function addVendedor(){
+
+vendedores.push(document.getElementById("vendedorNome").value);
+
+salvar();
+
+}
+
+function addPedido(){
+
+let cliente=document.getElementById("clienteSelect").value;
+
+let produto=document.getElementById("produtoSelect").value;
+
+let qtd=parseFloat(document.getElementById("quantidade").value);
+
+let vendedor=document.getElementById("vendedorSelect").value;
+
+let produtoObj=produtos.find(p=>p.nome==produto);
+
+let total=qtd*produtoObj.valor;
+
+pedidos.push({
+
+id:Date.now(),
+
+cliente,
+
+produto,
+
+qtd,
+
+total,
+
+vendedor
+
+});
+
+salvar();
+
+}
+
+carregar();
+
+</script>
+
+</body>
+</html>
